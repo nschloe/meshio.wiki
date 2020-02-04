@@ -12,5 +12,6 @@
   * [2dm](https://github.com/nschloe/meshio/issues/496)
   * [mfem](https://github.com/nschloe/meshio/issues/456)
   * [Silo](https://github.com/nschloe/meshio/issues/659)
+  * [polyMesh](https://github.com/nschloe/meshio/issues/660)
 
 * Support for multiple meshes per file
