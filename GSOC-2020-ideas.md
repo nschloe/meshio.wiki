@@ -1,7 +1,7 @@
 ### Potential mentors
 
 * Nico Schlömer - nico.schloemer@gmail.com
-* Geordie McBain - gdmcbain @protonmail.com
+* Geordie McBain - gdmcbain@protonmail.com
 
 ### Potential projects
 
