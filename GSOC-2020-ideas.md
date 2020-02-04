@@ -11,5 +11,6 @@
   * [unv](https://github.com/nschloe/meshio/issues/607)
   * [2dm](https://github.com/nschloe/meshio/issues/496)
   * [mfem](https://github.com/nschloe/meshio/issues/456)
+  * [Silo](https://github.com/nschloe/meshio/issues/659)
 
 * Support for multiple meshes per file
