@@ -2,6 +2,8 @@
 
 * Nico Schlömer - nico.schloemer@gmail.com
 * Geordie McBain - gdmcbain@protonmail.com
+* Tianyi Li - tianyikillua@gmail.com
+* Keurfon Luu - keurfonluu@outlook.com
 
 ### Potential projects
 
