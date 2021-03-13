@@ -2,10 +2,12 @@
 
 ## Nomenclature
 
-- *Point*: a 2D planar (x,y) OR  3D volumetric (x,y,z) coordinate.  
-   Also known as a *vertex* or *node*.
+- *Point*: An n-dimensional point, mostly 2D planar (x,y) OR 3D volumetric (x,y,z) coordinates.
+   Also known as a *node*.
 
-- *Cell*: a
+- *Cell*: For example,
+
+   0D vertex, or
 
    1D line segment, or
 
@@ -13,8 +15,7 @@
 
    3D volumetric element, e.g. *tetra*hedron or *hexahedron*
 
-(relative to a point, a cell is a hypervolume element).  
-A cell is specified by a 1D list of *indices* of its points (or corners), i.e. integer
+A cell is specified by a list of *indices* of its points (or corners), i.e. integer
 indices into some list of points.  
 
 ## The Mesh object
@@ -29,16 +30,15 @@ The Mesh object (class) has the following **data members**:
 
 ### Mesh.points
 
-```Mesh.points``` - A NumPy 2D ndarray of point (a.k.a. vertex) coordinates.  
-This is a *global* array common to all mesh entities within the Mesh object 
-```
+```Mesh.points``` - A 2D NumPy ndarray of point coordinates.  
+This is one array for all mesh entities within the Mesh object 
+```python
 np.shape(mesh.points)
 => (npts, 2) - 2D planar (x,y) coordinates 
 OR
 => (npts, 3) - 3D volumetric (x,y,z) coordinates
 ```
-There is **no** mixing of 2D and 3D points! 
-
+In particular, 2D and 3D points cannot be mixed.
 
 The ```Mesh(points,...)``` constructor will convert any array-like argument for
 ```points```, e.g.:
@@ -60,11 +60,11 @@ into its internal ndarray type.
 ```CellBlock``` is a ```collections.namedtuple```-type 2-tuple: ```(type, data)```
 with named fields:
 
- -  ```CellBlock.type``` a string denoting the cell type, e.g. 'triangle', according to pre-determined strings:  
+ -  ```CellBlock.type``` a string denoting the cell type, e.g. 'triangle', out of a given list, e.g.,
    'line', 'triangle', 'quad', 'tetra', 'pyramid', 'wedge', 'hexahedron'
 
 -   ```CellBlock.data``` a NumPy 2D ndarray(,dtype=int) of integer indices into the ```Mesh.points``` array.   
-```
+```python
    np.shape(cellBlock.data)
    => (ncells, points_per_cell)  
 ```
@@ -77,72 +77,72 @@ each CellBlock's ```data```, e.g.:
 ```
 cells = [("triangle", [[0, 1, 2]])]
 ```
-into its internal ndarray type.  
+into its internal ndarray type.
 
 #### Multiple ```CellBlock```s in Mesh.cells
 
-Typically there is only one CellBlock in the list Mesh.cells, i.e.:  
-```(type, indices_array) = mesh.cells[0]```
-
-However, certain applications may find it useful to employ several ```CellBlock```s.  Also,  
+In many cases, there is only one CellBlock in the list Mesh.cells, i.e.:  
+```python
+(type, indices_array) = mesh.cells[0]
+```
+However, certain applications may find it useful to use multiple ```CellBlock```s.  Also,  
 a number of file formats support some sort of 'block' format.  Depending on a file_format's  
 meshio.read() implementation, one might see e.g. triangle faces distributed over several  
 (possibly non-contiguous) ```CellBlock```s.  (Each of their ```CellBlock.data``` arrays will/must  
 share the same global index base into the common ```Mesh.points``` array).  
 
-A convenience function to (non-destructively) merge all cells of a particular type, distributed    
-across any/all ```CellBlock```s into one returned indices array or ```CellBlock``` is:
-```
+A convenience function for getting all cells of a particular type, distributed    
+across any/all `CellBlock`s into one returned indices array or `CellBlock` is:
+```python
 data = mesh.get_cells_type("triangle")
-OR
+# OR
 cellblock = meshio.CellBlock("triangle", mesh.get_cells_type("triangle"))
 ```
 
-(there is a similar function for retrieving ```cell_data```, as discussed later below)
+(There is a similar function for retrieving ```cell_data```, as discussed later below.)
 
 ### Mesh.point_data
 
-```Mesh.point_data``` is a dictionary {} of key: value, i.e. the dict:  
+`Mesh.point_data` is a dictionary `{}` of `key: value`, where the
 - *keys* are the variable names (arbitrary strings), e.g. "T", "Temperature", "P", "Pressure", and
-- a *value* is a NumPy 1D ndarray of corresponding (scalar) values across (assigned to each of the) ```Mesh.points```  
-   (a meshio.read() for some file_format, e.g. 'Tecplot', may coerce these values to dtype=float).  
+- a *value* is a NumPy ndarray of corresponding values for the `Mesh.points`. All values have shape `(num_points, ...)`
+   (a meshio.read() for some file_format, e.g. 'Tecplot', may coerce these values to dtype=float).
 
-To retrieve, for example, the "temperature" of the 3rd point (of ```mesh.points```):
-```
+To retrieve the "temperature" of the third point:
+```python
 mesh.point_data["temperature"][2]
-=> 273.2
+# => 273.2
 ```
 
 ### Mesh.cell_data
 
-```Mesh.cell_data``` is a dictionary {} of key: value, i.e. the dict:  
+```Mesh.cell_data``` is a dictionary {} of key: value, where the
 - *keys* are the variable names (arbitrary strings), e.g. "T", "Temperature", "P", "Pressure"  
    (these needn't be the same variable names as for any ```Mesh.point_data```), and  
-- a *value* is a **list** [] of NumPy 1D ndarray, each being  
-   the corresponding (scalar) values across (assigned to each of) a ```Mesh.cells```'s ```CellBlock```.  
+- a *value* is a **list** [] of NumPy ndarrays, each being  
+   the corresponding values across (assigned to each of) a ```Mesh.cells```'s ```CellBlock```.  
 
-   The ```Mesh.cell_data['varname']``` value **list** should be the same length as the number of ```CellBlock```s  
+   The ```Mesh.cell_data['varname']``` value **list** are the same length as the number of ```CellBlock```s  
    in the ```Mesh.cells``` list. (This is enforced by the Mesh() constructor, if used).  
-   A ndarray of values (```Mesh.cell_data['varname'][i]```) for the *i-th* **list** entry should be the same length as  
-   the number of cells in the corresponding *i-th* ```CellBlock``` (```Mesh.cells[i].data```).  
+   An ndarray of values (```Mesh.cell_data['varname'][i]```) for the **i**th **list** entry should be the same length as  
+   the number of cells in the corresponding **i**th ```CellBlock``` (```Mesh.cells[i].data```).  
 
-To retrieve, for example, the "temperature" of the 4th cell of the 1st ```CellBlock```:
+To retrieve, for example, the "temperature" of the 4th cell of the first ```CellBlock```:
 ```
 mesh.cell_data["temperature"][0][3]
-=> 300.2
+# => 300.2
 ```
 
-A convenience function to (non-destructively) merge all cell_data value arrays for a particular cell type,  
+A convenience function for getting all cell_data arrays for a particular cell type,  
 and variable name, into one returned values array is:
-```
+```python
 values = mesh.get_cell_data("temperature", "triangle") 
 ```
 
-
 ### Mesh.point_sets
 
-Docs coming soon...
+TODO
 
 ### Mesh.cell_sets
 
-Docs coming soon...
+TODO
